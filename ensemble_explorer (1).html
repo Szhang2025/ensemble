@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ensemble Methods Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Fira+Code:wght@400;500&family=Libre+Baskerville:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #fdf8f0;
+  --paper:  #ffffff;
+  --panel:  #f5ede0;
+  --panel2: #ede0cc;
+  --border: #d4b896;
+  --border2:#b8916a;
+  --ink:    #2c1a0e;
+  --ink2:   #4a2e1a;
+  --muted:  #8a6040;
+  --muted2: #b08060;
+  --forest: #2d5016;
+  --forest2:#3d6b1f;
+  --forest3:#c8e6a0;
+  --amber:  #b45309;
+  --amber2: #d97706;
+  --amber3: #fef3c7;
+  --rust:   #9a2f0a;
+  --rust2:  #c0392b;
+  --sky:    #1e5a8a;
+  --sky2:   #2980b9;
+  --gold:   #92600a;
+  --gold2:  #b7791a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Spectral',serif;
+  min-height:100vh;overflow-x:hidden;
+}
+/* Warm paper texture feel */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(180,83,9,0.04) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(45,80,22,0.04) 0%, transparent 45%);
+}
+
+/* ── HEADER ── */
+header{
+  position:sticky;top:0;z-index:200;
+  background:var(--forest);
+  border-bottom:3px solid var(--amber);
+  padding:0 2rem;height:56px;
+  display:flex;align-items:center;gap:1.2rem;
+}
+.logo-icon{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--amber);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;
+}
+.logo-title{
+  font-family:'Libre Baskerville',serif;font-size:1.15rem;font-style:italic;
+  color:#fff;letter-spacing:0.01em;
+}
+.logo-sub{
+  font-family:'Fira Code',monospace;font-size:0.62rem;
+  color:rgba(255,255,255,0.55);letter-spacing:0.1em;text-transform:uppercase;
+}
+.header-badge{
+  margin-left:auto;
+  font-family:'Fira Code',monospace;font-size:0.65rem;
+  color:var(--forest3);background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.2);padding:0.2rem 0.6rem;border-radius:12px;
+  letter-spacing:0.04em;
+}
+
+/* ── TABS ── */
+.tabbar{
+  display:flex;overflow-x:auto;scrollbar-width:none;
+  border-bottom:2px solid var(--border);
+  background:var(--paper);
+  position:sticky;top:56px;z-index:150;
+  box-shadow:0 2px 8px rgba(44,26,14,0.06);
+}
+.tabbar button{
+  font-family:'Spectral',serif;font-size:0.82rem;font-style:italic;
+  padding:0.7rem 1.3rem;background:none;border:none;
+  color:var(--muted);cursor:pointer;
+  border-bottom:3px solid transparent;transition:all 0.18s;white-space:nowrap;
+  letter-spacing:0.02em;
+}
+.tabbar button.active{color:var(--forest);border-bottom-color:var(--amber);}
+.tabbar button:hover:not(.active){color:var(--ink2);}
+
+/* ── LAYOUT ── */
+.tab-content{display:none;}
+.tab-content.active{display:block;animation:fadeUp 0.25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.wrap{max-width:1280px;margin:0 auto;padding:1.8rem;position:relative;z-index:1;}
+
+/* ── CARDS ── */
+.card{
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:6px;padding:1.4rem;margin-bottom:1.3rem;
+  position:relative;
+  box-shadow:0 2px 10px rgba(44,26,14,0.07);
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--amber),var(--forest));
+  border-radius:6px 0 0 6px;
+}
+.card-title{
+  font-family:'Libre Baskerville',serif;font-size:0.88rem;font-weight:700;
+  color:var(--forest);margin-bottom:1rem;letter-spacing:0.02em;
+  display:flex;align-items:center;gap:0.5rem;
+}
+.card-title .ct-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--amber);color:#fff;
+  font-family:'Fira Code',monospace;font-size:0.62rem;flex-shrink:0;
+}
+
+/* ── CONCEPT BLOCKS ── */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:680px){.cgrid{grid-template-columns:1fr;}}
+.cblock{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:5px;padding:1.1rem;
+}
+.cblock h3{
+  font-family:'Libre Baskerville',serif;font-size:0.88rem;font-weight:700;
+  color:var(--amber);margin-bottom:0.5rem;
+}
+.cblock p{font-size:0.88rem;color:var(--muted);line-height:1.8;}
+
+.formula{
+  background:#fdfaf5;border:1px solid var(--border);
+  border-left:3px solid var(--forest);
+  border-radius:4px;padding:0.75rem 1rem;
+  font-family:'Fira Code',monospace;font-size:0.76rem;
+  color:var(--ink2);margin:0.7rem 0;line-height:2;
+}
+.formula .fh{color:var(--forest);font-weight:500;}
+.formula .fa{color:var(--amber);font-weight:500;}
+.formula .fr{color:var(--rust);}
+
+/* ── BUTTONS ── */
+.btn{
+  font-family:'Spectral',serif;font-size:0.82rem;
+  padding:0.48rem 1.1rem;border-radius:4px;border:1px solid var(--border2);
+  cursor:pointer;transition:all 0.16s;display:inline-flex;
+  align-items:center;gap:0.4rem;
+  background:var(--panel);color:var(--ink2);
+}
+.btn:hover{border-color:var(--forest);color:var(--forest);background:var(--forest3);}
+.btn-forest{background:var(--forest);color:#fff;border-color:var(--forest2);}
+.btn-forest:hover{background:var(--forest2);box-shadow:0 3px 12px rgba(45,80,22,0.3);transform:translateY(-1px);}
+.btn-amber{background:var(--amber3);color:var(--amber);border-color:var(--amber2);}
+.btn-amber:hover{background:var(--amber);color:#fff;}
+.btn-rust{color:var(--rust);border-color:var(--rust);}
+.btn-rust:hover{background:var(--rust);color:#fff;}
+
+/* ── FORM ── */
+.row{display:flex;gap:0.9rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1.1rem;}
+.fgroup{display:flex;flex-direction:column;gap:0.3rem;}
+.fgroup label{
+  font-family:'Spectral',serif;font-size:0.72rem;font-style:italic;
+  color:var(--muted);letter-spacing:0.02em;
+}
+select,input[type=number]{
+  background:var(--paper);border:1px solid var(--border2);border-radius:4px;
+  padding:0.42rem 0.7rem;color:var(--ink);
+  font-family:'Fira Code',monospace;font-size:0.78rem;
+  outline:none;transition:border-color 0.15s;min-width:110px;
+}
+select:focus,input:focus{border-color:var(--forest);}
+
+/* ── PILLS ── */
+.pills{display:flex;border:1px solid var(--border2);border-radius:4px;overflow:hidden;}
+.pills button{
+  flex:1;padding:0.4rem 0.8rem;background:none;border:none;
+  font-family:'Spectral',serif;font-size:0.78rem;font-style:italic;
+  color:var(--muted);cursor:pointer;transition:all 0.15s;white-space:nowrap;
+}
+.pills button.active{background:var(--forest);color:#fff;}
+
+/* ── SLIDER ── */
+.slrow{display:flex;align-items:center;gap:0.8rem;flex-wrap:wrap;}
+.en-slider{
+  -webkit-appearance:none;height:4px;border-radius:2px;flex:1;min-width:130px;
+  background:linear-gradient(90deg,var(--amber) var(--spct,50%),var(--border) var(--spct,50%));
+  border:none;cursor:pointer;outline:none;
+}
+.en-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--amber);cursor:pointer;border:2px solid #fff;
+  box-shadow:0 1px 5px rgba(180,83,9,0.4);
+}
+.sl-val{font-family:'Fira Code',monospace;font-size:0.88rem;color:var(--amber);min-width:45px;text-align:right;font-weight:500;}
+
+/* ── STAT BOXES ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.7rem;margin-bottom:1.1rem;}
+.stat-box{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:5px;padding:0.85rem 1rem;text-align:center;
+}
+.stat-box .sv{font-family:'Libre Baskerville',serif;font-size:1.5rem;font-weight:700;}
+.stat-box .sl{font-family:'Fira Code',monospace;font-size:0.6rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-top:0.2rem;}
+
+/* ── CANVAS ── */
+canvas{display:block;border-radius:4px;max-width:100%;}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow:auto;max-height:300px;border-radius:4px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:0.78rem;}
+thead{background:var(--panel);position:sticky;top:0;z-index:2;}
+th{font-family:'Spectral',serif;font-size:0.72rem;font-style:italic;color:var(--forest);
+  padding:0.5rem 0.8rem;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:0.42rem 0.8rem;border-bottom:1px solid var(--panel2);
+  font-family:'Fira Code',monospace;font-size:0.73rem;color:var(--ink);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--panel);}
+
+/* ── UPLOAD ── */
+.drop-zone{
+  border:2px dashed var(--border2);border-radius:5px;padding:1.8rem;
+  text-align:center;cursor:pointer;transition:all 0.2s;position:relative;
+}
+.drop-zone:hover{border-color:var(--forest);background:rgba(45,80,22,0.02);}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.drop-zone .dicon{font-size:1.8rem;margin-bottom:0.5rem;}
+.drop-zone h3{font-family:'Libre Baskerville',serif;font-size:0.95rem;font-weight:700;color:var(--forest);margin-bottom:0.3rem;}
+.drop-zone p{font-size:0.8rem;color:var(--muted);font-family:'Spectral',serif;}
+
+/* ── CONFUSION MATRIX ── */
+.conf-table{border-collapse:collapse;}
+.conf-table td,.conf-table th{width:72px;height:56px;text-align:center;vertical-align:middle;
+  font-family:'Fira Code',monospace;font-size:0.8rem;border:1px solid var(--border);}
+.conf-table .ch{background:var(--panel);color:var(--forest);font-family:'Spectral',serif;font-size:0.72rem;font-style:italic;}
+.ctp{background:rgba(45,80,22,0.14);color:var(--forest);font-weight:700;}
+.cfp{background:rgba(154,47,10,0.1);color:var(--rust);}
+.cfn{background:rgba(180,83,9,0.1);color:var(--amber);}
+.ctn{background:rgba(30,90,138,0.08);color:var(--sky);}
+
+/* ── PROGRESS ── */
+.prog-track{background:var(--panel2);border-radius:2px;height:8px;overflow:hidden;border:1px solid var(--border);}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.4s ease;}
+
+/* ── TOOLTIP ── */
+.term{color:var(--forest);border-bottom:1px dashed var(--forest2);cursor:help;display:inline;}
+.term-tip{display:none;}
+#en-tooltip{
+  position:fixed;z-index:99999;width:252px;
+  background:var(--paper);border:1px solid var(--border2);
+  border-top:2px solid var(--amber);border-radius:5px;
+  padding:0.65rem 0.85rem;
+  font-family:'Spectral',serif;font-size:0.78rem;color:var(--ink2);line-height:1.75;
+  box-shadow:0 6px 24px rgba(44,26,14,0.14);
+  pointer-events:auto;opacity:0;transition:opacity 0.12s;white-space:normal;
+}
+#en-tooltip.visible{opacity:1;}
+#en-tooltip strong{color:var(--forest);font-weight:700;}
+#en-tooltip a{display:inline-block;margin-top:0.35rem;color:var(--sky);
+  text-decoration:none;font-size:0.72rem;border-bottom:1px solid var(--border);}
+#en-tooltip a:hover{color:var(--sky2);}
+#en-tooltip::before{content:'';position:absolute;border:5px solid transparent;}
+#en-tooltip.arrow-down::before{top:100%;left:var(--al,50%);transform:translateX(-50%);border-top-color:var(--border2);}
+#en-tooltip.arrow-up::before{bottom:100%;left:var(--al,50%);transform:translateX(-50%);border-bottom-color:var(--border2);}
+
+/* ── FEATURE IMPORTANCE BARS ── */
+.fi-row{display:flex;align-items:center;gap:0.6rem;margin-bottom:0.5rem;font-size:0.8rem;}
+.fi-label{font-family:'Fira Code',monospace;min-width:100px;color:var(--ink2);font-size:0.73rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fi-bar-wrap{flex:1;background:var(--panel2);border-radius:3px;height:14px;overflow:hidden;}
+.fi-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--amber),var(--forest));transition:width 0.5s;}
+.fi-val{font-family:'Fira Code',monospace;font-size:0.7rem;color:var(--muted);min-width:45px;text-align:right;}
+
+/* ── COMPARE BARS ── */
+.compare-row{display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem;}
+.compare-label{font-family:'Spectral',serif;font-style:italic;font-size:0.82rem;min-width:140px;color:var(--ink2);}
+.compare-bar-wrap{flex:1;background:var(--panel2);border-radius:3px;height:20px;overflow:hidden;position:relative;}
+.compare-bar{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:0.4rem;
+  font-family:'Fira Code',monospace;font-size:0.68rem;color:#fff;transition:width 0.6s ease;}
+.compare-val{font-family:'Fira Code',monospace;font-size:0.75rem;color:var(--ink2);min-width:42px;text-align:right;}
+
+/* ── BOOSTING ANIMATION ── */
+.boost-round{
+  background:var(--panel);border:1px solid var(--border);border-radius:5px;
+  padding:0.7rem 1rem;margin-bottom:0.5rem;
+  display:flex;align-items:center;gap:0.8rem;font-size:0.8rem;
+}
+.round-badge{
+  font-family:'Fira Code',monospace;font-size:0.68rem;font-weight:500;
+  background:var(--amber);color:#fff;padding:0.15rem 0.45rem;border-radius:3px;
+  min-width:28px;text-align:center;
+}
+.round-acc{font-family:'Fira Code',monospace;font-size:0.75rem;color:var(--forest);}
+.round-alpha{font-family:'Fira Code',monospace;font-size:0.75rem;color:var(--amber);}
+
+/* ── PRINT ── */
+@media print{
+  body{background:white;}body::before{display:none;}
+  header,.tabbar,.btn,.row,.drop-zone,input,select{display:none!important;}
+  .tab-content{display:block!important;}
+  .card{border:1px solid #ccc;background:white;break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+<div id="en-tooltip"></div>
+
+<header>
+  <div class="logo-icon">🌲</div>
+  <div>
+    <div class="logo-title">Ensemble Methods Explorer</div>
+    <div class="logo-sub">Bagging · Boosting · Random Forest · Gradient Boosting</div>
+  </div>
+  <div class="header-badge">wisdom of crowds</div>
+</header>
+
+<div class="tabbar">
+  <button class="active" onclick="switchTab('concepts')">① Concepts</button>
+  <button onclick="switchTab('bagging')">② Bagging</button>
+  <button onclick="switchTab('boosting')">③ Boosting</button>
+  <button onclick="switchTab('rf')">④ Random Forest</button>
+  <button onclick="switchTab('gbm')">⑤ Gradient Boosting</button>
+  <button onclick="switchTab('compare')">⑥ Compare</button>
+  <button onclick="switchTab('data')">⑦ Data</button>
+  <button onclick="switchTab('evaluate')">⑧ Evaluate</button>
+  <button onclick="switchTab('export')">⑨ Export</button>
+</div>
+
+<!-- ══════ TAB 1: CONCEPTS ══════ -->
+<div id="tab-concepts" class="tab-content active">
+<div class="wrap">
+  <div class="card">
+    <div class="card-title"><span class="ct-num">1</span> What Are Ensemble Methods?</div>
+    <div class="cgrid">
+      <div class="cblock">
+        <h3>The Wisdom of Crowds</h3>
+        <p>Ensemble methods combine many <em>weak learners</em> into one <em>strong learner</em>. The key insight: diverse models that each make different errors can be combined so their errors cancel out, producing better predictions than any individual model.</p>
+      </div>
+      <div class="cblock">
+        <h3>Why Ensembles Work</h3>
+        <p>A single model has <span class="term">bias<span class="term-tip"><strong>Bias</strong><br>Error from wrong assumptions. High-bias models underfit — too simple to capture the data's true pattern. Example: fitting a line to curved data.<a href="https://en.wikipedia.org/wiki/Bias%E2%80%93variance_tradeoff" target="_blank">Wikipedia ↗</a></span></span> and <span class="term">variance<span class="term-tip"><strong>Variance</strong><br>Sensitivity to small fluctuations in training data. High-variance models overfit — memorize noise instead of learning patterns. Example: very deep decision trees.<a href="https://en.wikipedia.org/wiki/Bias%E2%80%93variance_tradeoff" target="_blank">Wikipedia ↗</a></span></span>. Ensembles attack both: bagging reduces variance, boosting reduces bias. The bias-variance tradeoff is the central tension in ML.</p>
+      </div>
+      <div class="cblock">
+        <h3>Bias–Variance Decomposition</h3>
+        <div class="formula">MSE = Bias² + Variance + Irreducible noise
+
+<span class="fh">Bagging:</span> keeps bias same, ↓ variance
+<span class="fa">Boosting:</span> ↓ bias sequentially, ↑ some variance
+<span class="fr">Stacking:</span> learns how to optimally combine</div>
+      </div>
+      <div class="cblock">
+        <h3>Three Families</h3>
+        <p><strong style="color:var(--forest)">Bagging</strong> — trains many models in parallel on bootstrap samples. Random Forest is the classic example.<br><br>
+        <strong style="color:var(--amber)">Boosting</strong> — trains models sequentially, each focusing on previous errors. AdaBoost, GBM, XGBoost.<br><br>
+        <strong style="color:var(--sky)">Stacking</strong> — trains a meta-model to combine base model predictions.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ct-num">2</span> Key Concepts</div>
+    <div class="cgrid">
+      <div class="cblock">
+        <h3>Weak vs Strong Learners</h3>
+        <p>A <span class="term">weak learner<span class="term-tip"><strong>Weak Learner</strong><br>A model only slightly better than random guessing (>50% accuracy on binary tasks). Decision stumps (depth-1 trees) are the most common. Boosting proves that combining weak learners can produce arbitrarily accurate models.<a href="https://en.wikipedia.org/wiki/Boosting_(machine_learning)" target="_blank">Wikipedia ↗</a></span></span> is a model only slightly better than chance — a decision stump (depth-1 tree) with 60% accuracy qualifies. Boosting theory guarantees that combining enough weak learners produces a model with arbitrarily low training error.</p>
+      </div>
+      <div class="cblock">
+        <h3>Bootstrap Sampling</h3>
+        <p><span class="term">Bootstrap<span class="term-tip"><strong>Bootstrap Sampling</strong><br>Sample n points from the training set with replacement. On average, ~63.2% of unique samples appear; ~36.8% are "out-of-bag" (OOB) and can be used for free validation. Key to bagging.<a href="https://en.wikipedia.org/wiki/Bootstrapping_(statistics)" target="_blank">Wikipedia ↗</a></span></span> means sampling <em>with replacement</em>: from n training points, draw n points, allowing repeats. About 63.2% of unique points appear in each sample. The remaining ~36.8% (out-of-bag) serve as free validation data.</p>
+        <div class="formula">P(point included) = 1 − (1−1/n)ⁿ → 1−1/e ≈ 0.632</div>
+      </div>
+      <div class="cblock">
+        <h3>Aggregation Methods</h3>
+        <p><strong>Majority voting</strong> (classification): each model votes for a class; the plurality wins.<br><br>
+        <strong>Averaging</strong> (regression): take the mean of all predictions.<br><br>
+        <strong>Weighted voting</strong> (boosting): models with lower error get higher vote weight α.</p>
+        <div class="formula"><span class="fh">H(x)</span> = sign( Σₜ <span class="fa">αₜ</span> hₜ(x) )</div>
+      </div>
+      <div class="cblock">
+        <h3>Diversity is Key</h3>
+        <p>If all models make the same errors, combining them doesn't help. Diversity comes from: different training subsets (bagging), different feature subsets (random forest), different focus (boosting reweights samples), or different algorithms entirely (stacking).</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════ TAB 2: BAGGING ══════ -->
+<div id="tab-bagging" class="tab-content">
+<div class="wrap">
+  <div class="card">
+    <div class="card-title"><span class="ct-num">B</span> Bagging — Bootstrap Aggregating</div>
+    <div class="cgrid">
+      <div class="cblock">
+        <h3>Algorithm</h3>
+        <div class="formula"><span class="fh">For t = 1 to T:</span>
+  1. Draw bootstrap sample Bₜ (n points, with replacement)
+  2. Train model hₜ on Bₜ
+<span class="fh">Predict:</span> H(x) = majority_vote{ hₜ(x) }
+<span class="fa">OOB error:</span> use ~36.8% unused points per tree</div>
+      </div>
+      <div class="cblock">
+        <h3>Why It Reduces Variance</h3>
+        <p>Each model hₜ is trained on a different random subset → different errors. When errors are uncorrelated, their average has lower variance. If each model has variance σ² and all are independent: Var(average) = σ²/T. In practice, trees are correlated so improvement is less dramatic, but still significant.</p>
+        <div class="formula">Var(H) = ρσ² + (1-ρ)σ²/T
+<span class="fa">ρ</span> = inter-tree correlation</div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;">
+      <div class="card-title" style="margin-bottom:0.8rem;"><span class="ct-num">▶</span> Bootstrap Sampling Visualiser</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.8rem;">Click <strong>New Bootstrap Sample</strong> to draw a new sample with replacement. Green = sampled, grey = out-of-bag (OOB).</p>
+      <div class="row">
+        <button class="btn btn-forest" onclick="newBootstrap()">🎲 New Bootstrap Sample</button>
+        <div class="fgroup"><label>Population size n</label>
+          <div class="slrow">
+            <input type="range" class="en-slider" id="bs-n" min="5" max="20" value="12" step="1"
+              oninput="bsN=+this.value;document.getElementById('bs-n-val').textContent=bsN;updateSliderPct(this);newBootstrap()">
+            <div class="sl-val" id="bs-n-val">12</div>
+          </div>
+        </div>
+      </div>
+      <canvas id="bs-canvas" width="700" height="200" style="width:100%;border:1px solid var(--border);background:#fff;"></canvas>
+      <div id="bs-stats" style="font-family:'Fira Code',monospace;font-size:0.78rem;color:var(--ink2);margin-top:0.5rem;"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════ TAB 3: BOOSTING ══════ -->
+<div id="tab-boosting" class="tab-content">
+<div class="wrap">
+  <div class="card">
+    <div class="card-title"><span class="ct-num">B</span> AdaBoost — Adaptive Boosting</div>
+    <div class="cgrid">
+      <div class="cblock">
+        <h3>Algorithm</h3>
+        <div class="formula"><span class="fh">Initialise:</span> wᵢ = 1/n  ∀i
+<span class="fh">For t = 1 to T:</span>
+  Train hₜ on weighted data
+  εₜ = Σ wᵢ · 𝟙[hₜ(xᵢ)≠yᵢ]    (weighted error)
+  <span class="fa">αₜ = ½ ln((1−εₜ)/εₜ)</span>  (model weight)
+  <span class="fr">wᵢ ← wᵢ exp(−αₜ yᵢ hₜ(xᵢ))</span>  (reweight)
+  Normalise weights to sum = 1
+<span class="fh">Predict:</span> H(x) = sign( Σₜ αₜ hₜ(x) )</div>
+      </div>
+      <div class="cblock">
+        <h3>Intuition</h3>
+        <p>Misclassified points get <em>higher weight</em> in the next round, forcing the next model to focus on hard cases. Correctly classified points get <em>lower weight</em>. The final classifier is a weighted vote — models with lower error (high α) dominate.</p>
+        <p style="margin-top:0.6rem;">The exponential weight update makes AdaBoost especially sensitive to outliers (noisy labels can dominate weights).</p>
+      </div>
+    </div>
+    <div style="margin-top:1rem;">
+      <div class="card-title" style="margin-bottom:0.8rem;"><span class="ct-num">▶</span> AdaBoost Rounds Animation</div>
+      <div class="row">
+        <button class="btn btn-forest" onclick="runAdaBoost()">▶ Run AdaBoost</button>
+        <div class="fgroup"><label>Rounds T</label>
+          <div class="slrow">
+            <input type="range" class="en-slider" id="ab-T" min="1" max="20" value="8" step="1"
+              oninput="abT=+this.value;document.getElementById('ab-T-val').textContent=abT;updateSliderPct(this)">
+            <div class="sl-val" id="ab-T-val">8</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <div style="flex:1;min-width:300px;">
+          <canvas id="ab-canvas" width="480" height="300" style="width:100%;border:1px solid var(--border);background:#fff;"></canvas>
+          <p style="font-size:0.72rem;color:var(--muted);margin-top:0.3rem;font-family:'Spectral',serif;font-style:italic;">Point size ∝ weight. Blue = class +1, Red = class −1. Yellow line = current weak learner.</p>
+        </div>
+        <div style="flex:1;min-width:220px;">
+          <div id="ab-rounds" style="max-height:300px;overflow-y:auto;"></div>
+          <div id="ab-final" style="margin-top:0.6rem;font-family:'Fira Code',monospace;font-size:0.78rem;color:var(--forest);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════ TAB 4: RANDOM FOREST ══════ -->
+<div id="tab-rf" class="tab-content">
+<div class="wrap">
+  <div class="card">
+    <div class="card-title"><span class="ct-num">4</span> Random Forest Explorer</div>
+    <div class="cgrid">
+      <div class="cblock">
+        <h3>Algorithm</h3>
+        <div class="formula"><span class="fh">For t = 1 to T (n_estimators):</span>
+  1. Draw bootstrap sample Bₜ
+  2. At each node, randomly select m ≤ p features
+  3. Split on best among those m features
+  4. Grow to max_depth (or until pure)
+<span class="fh">Predict:</span> majority vote of all trees
+<span class="fa">Default m = √p</span>  (classification)</div>
+      </div>
+      <div class="cblock">
+        <h3>Key Hyperparameters</h3>
+        <p><strong style="color:var(--forest)">n_estimators</strong> — number of trees. More → better but slower. Accuracy plateaus around 100–500 trees.<br><br>
+        <strong style="color:var(--amber)">max_features</strong> — features considered per split. √p for classification, p/3 for regression. Lower → more diverse, less accurate individual trees.<br><br>
+        <strong style="color:var(--sky)">max_depth</strong> — tree depth. None = fully grown. Deeper → less bias, more variance per tree, but ensemble compensates.</p>
+      </div>
+    </div>
+    <div style="margin-top:1rem;">
+      <div class="card-title" style="margin-bottom:0.8rem;"><span class="ct-num">▶</span> Live Random Forest</div>
+      <div class="row">
+        <div class="fgroup"><label>n_estimators</label>
+          <div class="slrow">
+            <input type="range" class="en-slider" id="rf-n" min="1" max="50" value="10" step="1"
+              oninput="rfN=+this.value;document.getElementById('rf-n-val').textContent=rfN;updateSliderPct(this)">
+            <div class="sl-val" id="rf-n-val">10</div>
+          </div>
+        </div>
+        <div class="fgroup"><label>max_depth</label>
+          <div class="slrow">
+            <input type="range" class="en-slider" id="rf-d" min="1" max="8" value="4" step="1"
+              oninput="rfD=+this.value;document.getElementById('rf-d-val').textContent=rfD;updateSliderPct(this)">
+            <div class="sl-val" id="rf-d-val">4</div>
+          </div>
+        </div>
+        <div class="fgroup"><label>Dataset</label>
+          <div class="pills">
+            <button class="active" id="rf-moons" onclick="setRFDS('moons')">Moons</button>
+            <button id="rf-circles" onclick="setRFDS('circles')">Circles</button>
+            <button id="rf-blobs" onclick="setRFDS('blobs')">Blobs</button>
+            <button id="rf-xor" onclick="setRFDS('xor')">XOR</button>
+          </div>
+        </div>
+        <button class="btn btn-forest" onclick="trainRF()">▶ Train RF</button>
+      </div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;">
+        <div style="flex:1;min-width:280px;">
+          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.3rem;font-family:'Spectral',serif;font-style:italic;">Decision Boundary</div>
+          <canvas id="rf-bnd-canvas" width="500" height="380" style="width:100%;border:1px solid var(--border);background:#fff;"></canvas>
+        </div>
+        <div style="flex:0 0 210px;min-width:190px;display:flex;flex-direction:column;gap:0.7rem;">
+          <div class="cblock">
+            <h3>OOB Accuracy</h3>
+            <div style="font-family:'Libre Baskerville',serif;font-size:1.6rem;font-weight:700;color:var(--forest);" id="rf-oob">—</div>
+            <p style="font-size:0.75rem;color:var(--muted);margin-top:0.2rem;">Out-of-bag estimate (free validation)</p>
+          </div>
+          <div class="cblock">
+            <h3>Train Accuracy</h3>
+            <div style="font-family:'Libre Baskerville',serif;font-size:1.6rem;font-weight:700;color:var(--amber);" id="rf-acc">—</div>
+          </div>
+          <div class="cblock">
+            <h3>Feature Importance</h3>
+            <div id="rf-fi" style="margin-top:0.3rem;"></div>
+            <p style="font-size:0.72rem;color:var(--muted);margin-top:0.3rem;">Mean decrease in Gini impurity</p>
+          </div>
+          <div class="cblock">
+            <h3>Trees</h3>
+            <div style="font-family:'Fira Code',monospace;font-size:0.75rem;color:var(--ink2);line-height:1.8;" id="rf-info">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════ TAB 5: GBM ══════ -->
+<div id="tab-gbm" class="tab-content">
+<div class="wrap">
+  <div class="card">
+    <div class="card-title"><span class="ct-num">5</span> Gradient Boosting</div>
+    <div class="cgrid">
+      <div class="cblock">
+        <h3>Algorithm</h3>
+        <div class="formula"><span class="fh">Initialise:</span> F₀(x) = constant (e.g. class prior)
+<span class="fh">For t = 1 to T:</span>
+  <span class="fa">rᵢ = −∂L/∂F(xᵢ)</span>   (pseudo-residuals)
+  Train tree hₜ to predict rᵢ
+  <span class="fh">Fₜ(x) = Fₜ₋₁(x) + η·hₜ(x)</span>
+<span class="fa">η</span> = learning rate (shrinkage)</div>
+      </div>
+      <div class="cblock">
+        <h3>Key Differences from AdaBoost</h3>
+        <p>GBM fits trees to <em>residuals</em> (gradients of loss), not reweighted samples. This generalises to any differentiable loss. AdaBoost uses exponential loss; GBM can use cross-entropy, Huber, quantile — any loss you can differentiate.</p>
+        <p style="margin-top:0.5rem;"><strong style="color:var(--amber)">Learning rate η</strong> shrinks each tree's contribution. Smaller η + more trees = better generalisation but slower.</p>
+      </div>
+    </div>
+    <div style="margin-top:1rem;">
+      <div class="card-title" style="margin-bottom:0.8rem;"><span class="ct-num">▶</span> GBM Live Training</div>
+      <div class="row">
+        <div class="fgroup"><label>n_estimators</label>
+          <div class="slrow">
+            <input type="range" class="en-slider" id="gbm-n" min="5" max="100" value="30" step="5"
+              oninput="gbmN=+this.value;document.getElementById('gbm-n-val').textContent=gbmN;updateSliderPct(this)">
+            <div class="sl-val" id="gbm-n-val">30</div>
+          </div>
+        </div>
+        <div class="fgroup"><label>Learning rate η</label>
+          <div class="slrow">
+            <input type="range" class="en-slider" id="gbm-lr" min="-2" max="0" value="-1" step="0.1"
+              oninput="gbmLR=Math.pow(10,+this.value);document.getElementById('gbm-lr-val').textContent=gbmLR.toFixed(3);updateSliderPct(this)">
+            <div class="sl-val" id="gbm-lr-val">0.100</div>
+          </div>
+        </div>
+        <div class="fgroup"><label>max_depth</label>
+          <div class="slrow">
+            <input type="range" class="en-slider" id="gbm-d" min="1" max="6" value="3" step="1"
+              oninput="gbmD=+this.value;document.getElementById('gbm-d-val').textContent=gbmD;updateSliderPct(this)">
+            <div class="sl-val" id="gbm-d-val">3</div>
+          </div>
+        </div>
+        <div class="fgroup"><label>Dataset</label>
+          <div class="pills">
+            <button class="active" id="gbm-moons" onclick="setGBMDS('moons')">Moons</button>
+            <button id="gbm-circles" onclick="setGBMDS('circles')">Circles</button>
+            <button id="gbm-xor" onclick="setGBMDS('xor')">XOR</button>
+          </div>
+        </div>
+        <button class="btn btn-amber" onclick="trainGBM()">▶ Train GBM</button>
+      </div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;">
+        <div style="flex:1;min-width:260px;">
+          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.3rem;font-family:'Spectral',serif;font-style:italic;">Decision Boundary</div>
+          <canvas id="gbm-bnd-canvas" width="480" height="340" style="width:100%;border:1px solid var(--border);background:#fff;"></canvas>
+        </div>
+        <div style="flex:1;min-width:260px;">
+          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.3rem;font-family:'Spectral',serif;font-style:italic;">Training Loss Curve</div>
+          <canvas id="gbm-loss-canvas" width="480" height="200" style="width:100%;border:1px solid var(--border);background:#fff;"></canvas>
+          <div style="margin-top:0.5rem;display:flex;gap:1.2rem;">
+            <div class="cblock" style="flex:1;text-align:center;padding:0.6rem;">
+              <div style="font-family:'Libre Baskerville',serif;font-size:1.3rem;font-weight:700;color:var(--forest);" id="gbm-acc">—</div>
+              <div style="font-size:0.65rem;color:var(--muted);font-family:'Fira Code',monospace;">ACCURACY</div>
+            </div>
+            <div class="cblock" style="flex:1;text-align:center;padding:0.6rem;">
+              <div style="font-family:'Libre Baskerville',serif;font-size:1.3rem;font-weight:700;color:var(--amber);" id="gbm-loss-val">—</div>
+              <div style="font-size:0.65rem;color:var(--muted);font-family:'Fira Code',monospace;">LOSS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════ TAB 6: COMPARE ══════ -->
+<div id="tab-compare" class="tab-content">
+<div class="wrap">
+  <div class="card">
+    <div class="card-title"><span class="ct-num">6</span> Head-to-Head Comparison</div>
+    <div class="row">
+      <div class="fgroup"><label>Dataset</label>
+        <div class="pills">
+          <button class="active" id="cmp-moons" onclick="setCmpDS('moons')">Moons</button>
+          <button id="cmp-circles" onclick="setCmpDS('circles')">Circles</button>
+          <button id="cmp-blobs" onclick="setCmpDS('blobs')">Blobs</button>
+          <button id="cmp-xor" onclick="setCmpDS('xor')">XOR</button>
+          <button id="cmp-spiral" onclick="setCmpDS('spiral')">Spiral</button>
+        </div>
+      </div>
+      <button class="btn btn-forest" onclick="runComparison()">▶ Run All Models</button>
+    </div>
+    <div id="compare-bars" style="margin-bottom:1rem;"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.8rem;" id="compare-canvases"></div>
+    <div id="compare-status" style="font-size:0.82rem;color:var(--muted);font-family:'Spectral',serif;font-style:italic;margin-top:0.5rem;"></div>
+  </div>
+</div>
+</div>
+
+<!-- ══════ TAB 7: DATA ══════ -->
+<div id="tab-data" class="tab-content">
+<div class="wrap">
+  <div class="card">
+    <div class="card-title"><span class="ct-num">7</span> Dataset</div>
+    <div style="display:flex;gap:1.2rem;flex-wrap:wrap;">
+      <div style="flex:1;min-width:220px;">
+        <div class="drop-zone" onclick="document.getElementById('en-csv').click()">
+          <input type="file" id="en-csv" accept=".csv" onchange="loadCSV(this)" style="display:none;">
+          <div class="dicon">📋</div>
+          <h3>Upload CSV</h3>
+          <p>Numeric features · Response variable selectable below</p>
+        </div>
+        <div id="csv-status" style="font-size:0.75rem;color:var(--forest);margin-top:0.4rem;font-family:'Fira Code',monospace;min-height:1rem;"></div>
+      </div>
+      <div style="flex:1;min-width:220px;">
+        <div style="font-family:'Spectral',serif;font-style:italic;font-size:0.78rem;color:var(--muted);margin-bottom:0.5rem;">Example Datasets</div>
+        <div style="display:flex;flex-direction:column;gap:0.4rem;">
+          <button class="btn btn-forest" onclick="loadDemo('moons')">🌙 Two Moons</button>
+          <button class="btn" onclick="loadDemo('circles')">⭕ Concentric Circles</button>
+          <button class="btn" onclick="loadDemo('blobs')">🫧 Gaussian Blobs</button>
+          <button class="btn" onclick="loadDemo('xor')">⊕ XOR Pattern</button>
+          <button class="btn" onclick="loadDemo('spiral')">🌀 Spiral</button>
+          <button class="btn" onclick="loadDemo('iris')">🌸 Iris (4 features)</button>
+        </div>
+      </div>
+      <div style="flex:1;min-width:230px;display:flex;flex-direction:column;gap:0.6rem;">
+        <div id="ds-info" style="background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:0.8rem;font-size:0.82rem;color:var(--ink2);line-height:1.9;font-family:'Spectral',serif;">No data loaded.</div>
+        <div id="resp-wrap" style="display:none;">
+          <div style="font-size:0.72rem;font-style:italic;color:var(--muted);margin-bottom:0.3rem;">Response variable (Y)</div>
+          <select id="resp-sel" onchange="onRespChange()" style="width:100%;"></select>
+        </div>
+        <div id="pos-class-wrap">
+          <div style="font-size:0.72rem;font-style:italic;color:var(--muted);margin-bottom:0.3rem;">Positive class (+1 for metrics)</div>
+          <select id="pos-class-sel" onchange="onPosClassChange()" style="width:100%;"></select>
+        </div>
+        <div id="pred-wrap" style="display:none;">
+          <div style="font-size:0.72rem;font-style:italic;color:var(--muted);margin-bottom:0.3rem;">Predictors (uncheck to exclude)</div>
+          <div id="pred-boxes" style="display:flex;flex-wrap:wrap;gap:0.3rem 0.7rem;font-size:0.78rem;font-family:'Fira Code',monospace;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="data-section" style="display:none;">
+    <div class="stat-grid" id="data-stats"></div>
+    <div class="card">
+      <div class="card-title"><span class="ct-num">▸</span> Data Preview</div>
+      <div class="tbl-wrap"><table id="data-table"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ct-num">▸</span> Feature Scatter (first two features)</div>
+      <canvas id="data-scatter" width="560" height="260" style="width:100%;max-width:560px;border:1px solid var(--border);background:#fff;"></canvas>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════ TAB 8: EVALUATE ══════ -->
+<div id="tab-evaluate" class="tab-content">
+<div class="wrap">
+  <div class="card">
+    <div class="card-title"><span class="ct-num">8</span> Evaluate Model</div>
+    <div class="row">
+      <div class="fgroup"><label>Model to evaluate</label>
+        <select id="ev-model-sel" style="min-width:180px;">
+          <option value="rf">Random Forest</option>
+          <option value="gbm">Gradient Boosting</option>
+        </select>
+      </div>
+      <button class="btn btn-forest" onclick="runEval()">▶ Evaluate</button>
+      <div id="ev-pos-info" style="font-size:0.82rem;color:var(--muted);font-family:'Spectral',serif;font-style:italic;align-self:center;">Positive class: <span id="ev-pos-disp" style="color:var(--forest);font-weight:700;">—</span></div>
+    </div>
+    <div class="stat-grid" id="eval-stats"></div>
+  </div>
+  <div style="display:flex;gap:1.2rem;flex-wrap:wrap;align-items:flex-start;">
+    <div style="flex:0 0 auto;">
+      <div class="card" style="min-width:260px;">
+        <div class="card-title"><span class="ct-num">▸</span> Confusion Matrix</div>
+        <div id="conf-matrix"></div>
+        <div style="margin-top:0.7rem;font-size:0.78rem;color:var(--muted);font-family:'Spectral',serif;line-height:1.8;">
+          <span style="color:var(--forest)">■</span> TP &nbsp;<span style="color:var(--sky)">■</span> TN &nbsp;<span style="color:var(--rust)">■</span> FP &nbsp;<span style="color:var(--amber)">■</span> FN
+        </div>
+      </div>
+    </div>
+    <div style="flex:0 0 auto;">
+      <div class="card" style="min-width:270px;">
+        <div class="card-title"><span class="ct-num">▸</span> ROC Curve</div>
+        <canvas id="roc-canvas" width="270" height="250" style="width:270px;height:250px;background:#fff;border:1px solid var(--border);display:block;"></canvas>
+        <div style="margin-top:0.5rem;font-family:'Fira Code',monospace;font-size:0.85rem;color:var(--ink2);">AUC = <span id="roc-auc" style="color:var(--forest);font-weight:700;font-size:1rem;">—</span></div>
+      </div>
+    </div>
+    <div style="flex:1;min-width:260px;">
+      <div class="card">
+        <div class="card-title"><span class="ct-num">▸</span> Per-Class Metrics</div>
+        <div style="overflow-x:auto;">
+          <table style="min-width:320px;">
+            <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr></thead>
+            <tbody id="per-class-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0;">
+        <div class="card-title"><span class="ct-num">▸</span> Feature Importance</div>
+        <div id="eval-fi"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════ TAB 9: EXPORT ══════ -->
+<div id="tab-export" class="tab-content">
+<div class="wrap">
+  <div class="card">
+    <div class="card-title"><span class="ct-num">9</span> Export</div>
+    <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+      <button class="btn btn-forest" onclick="exportPreds()">⬇ Predictions CSV</button>
+      <button class="btn" onclick="exportFI()">⬇ Feature Importance CSV</button>
+      <button class="btn" onclick="exportData()">⬇ Dataset CSV</button>
+      <button class="btn btn-amber" onclick="window.print()">🖨 Print Report</button>
+    </div>
+  </div>
+  <div class="card" id="export-report">
+    <div class="card-title"><span class="ct-num">▸</span> Summary Report</div>
+    <div id="report-body"><p style="color:var(--muted);font-family:'Spectral',serif;font-style:italic;">Train a model and run evaluation to generate a report.</p></div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   GLOBALS  (no duplicate declarations)
+═══════════════════════════════════════════ */
+const E = {
+  data:[], features:[], classCol:'', classes:[],
+  posClass:'', classNames:['',''],
+  rfModel:null, gbmModel:null,
+  predictions:[], featureImportance:[],
+};
+let rfN=10, rfD=4, rfDS='moons', rfSrc=[];
+let gbmN=30, gbmLR=0.1, gbmD=3, gbmDS='moons', gbmSrc=[];
+let abT=8, bsN=12;
+let cmpDS='moons';
+let _rawRows=[], _rawHdrs=[], _isCSV=false;
+
+/* ═══════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════ */
+function updateSliderPct(el){
+  const pct=(+el.value-+el.min)/(+el.max-+el.min)*100;
+  el.style.setProperty('--spct',pct+'%');
+}
+function switchTab(id){
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tabbar button').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  const tabs=['concepts','bagging','boosting','rf','gbm','compare','data','evaluate','export'];
+  document.querySelectorAll('.tabbar button')[tabs.indexOf(id)].classList.add('active');
+  if(id==='bagging') newBootstrap();
+  if(id==='boosting') {drawAdaBoostCanvas([]);document.getElementById('ab-rounds').innerHTML='';}
+  if(id==='compare') document.getElementById('compare-bars').innerHTML='<p style="color:var(--muted);font-style:italic;font-size:0.85rem;">Click "Run All Models" to compare classifiers.</p>';
+  if(id==='evaluate') syncPosDisplay();
+}
+function rand(a,b){return a+(b-a)*Math.random();}
+function gini(counts,n){if(!n)return 0;return 1-counts.reduce((s,c)=>s+(c/n)**2,0);}
+function sigmoid(z){return 1/(1+Math.exp(-Math.max(-30,Math.min(30,z))));}
+function majority(arr){
+  if(!arr||!arr.length)return '0';
+  const m={};arr.forEach(v=>m[v]=(m[v]||0)+1);
+  return Object.entries(m).sort((a,b)=>b[1]-a[1])[0][0];
+}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ═══════════════════════════════════════════
+   DECISION TREE — CLASSIFICATION (CART)
+═══════════════════════════════════════════ */
+function buildTree(X, y, depth, maxDepth, maxFeatures) {
+  const n = X.length;
+  if (n === 0) return { leaf:true, label:'0', prob:0 };
+  const classes = [...new Set(y)];
+  const posCount = y.filter(v=>v===1).length;
+  if (classes.length===1 || depth>=maxDepth)
+    return { leaf:true, label:String(y[0]), prob:posCount/n };
+  const nFeat = X[0].length;
+  const m = maxFeatures || Math.max(1,Math.round(Math.sqrt(nFeat)));
+  const featIdx = shuffle(Array.from({length:nFeat},(_,i)=>i)).slice(0,m);
+  let bestGain=-Infinity, bestFeat=-1, bestThresh=0;
+  const n0 = 1 - (posCount/n)**2 - ((n-posCount)/n)**2; // parent gini
+  for (const fi of featIdx) {
+    const vals = [...new Set(X.map(x=>x[fi]))].sort((a,b)=>a-b);
+    for (let vi=0; vi<vals.length-1; vi++) {
+      const t = (vals[vi]+vals[vi+1])/2;
+      const lY=[], rY=[];
+      X.forEach((x,i)=>(x[fi]<=t?lY:rY).push(y[i]));
+      if (!lY.length || !rY.length) continue;
+      const lPos=lY.filter(v=>v===1).length, rPos=rY.filter(v=>v===1).length;
+      const lG=1-(lPos/lY.length)**2-((lY.length-lPos)/lY.length)**2;
+      const rG=1-(rPos/rY.length)**2-((rY.length-rPos)/rY.length)**2;
+      const gain=n0-(lY.length/n)*lG-(rY.length/n)*rG;
+      if (gain>bestGain){ bestGain=gain; bestFeat=fi; bestThresh=t; }
+    }
+  }
+  if (bestFeat===-1) return { leaf:true, label:majority(y.map(String)), prob:posCount/n };
+  const lX=[], lY=[], rX=[], rY=[];
+  X.forEach((x,i)=>{ if(x[bestFeat]<=bestThresh){lX.push(x);lY.push(y[i]);}else{rX.push(x);rY.push(y[i]);} });
+  return {
+    leaf:false, feat:bestFeat, thresh:bestThresh, gain:bestGain,
+    left:buildTree(lX,lY,depth+1,maxDepth,maxFeatures),
+    right:buildTree(rX,rY,depth+1,maxDepth,maxFeatures),
+  };
+}
+function predictTree(node, x) {
+  if (node.leaf) return { label:node.label, prob:node.prob??0 };
+  return x[node.feat]<=node.thresh ? predictTree(node.left,x) : predictTree(node.right,x);
+}
+
+/* Regression tree for GBM — fits mean of continuous targets */
+function buildRegTree(X, y, depth, maxDepth) {
+  const n = X.length;
+  const mean = n ? y.reduce((s,v)=>s+v,0)/n : 0;
+  if (n<=2 || depth>=maxDepth) return { leaf:true, val:mean };
+  const nFeat = X[0].length;
+  let bestMSE=Infinity, bestFeat=-1, bestThresh=0;
+  for (let fi=0; fi<nFeat; fi++) {
+    const vals=[...new Set(X.map(x=>x[fi]))].sort((a,b)=>a-b);
+    for (let vi=0;vi<vals.length-1;vi++) {
+      const t=(vals[vi]+vals[vi+1])/2;
+      const lY=[], rY=[];
+      X.forEach((x,i)=>(x[fi]<=t?lY:rY).push(y[i]));
+      if (!lY.length||!rY.length) continue;
+      const lM=lY.reduce((s,v)=>s+v,0)/lY.length;
+      const rM=rY.reduce((s,v)=>s+v,0)/rY.length;
+      const mse=lY.reduce((s,v)=>s+(v-lM)**2,0)+rY.reduce((s,v)=>s+(v-rM)**2,0);
+      if (mse<bestMSE){ bestMSE=mse; bestFeat=fi; bestThresh=t; }
+    }
+  }
+  if (bestFeat===-1) return { leaf:true, val:mean };
+  const lX=[],lY=[],rX=[],rY=[];
+  const bf=bestFeat;
+  X.forEach((x,i)=>{ if(x[bf]<=bestThresh){lX.push(x);lY.push(y[i]);}else{rX.push(x);rY.push(y[i]);} });
+  return {
+    leaf:false, feat:bestFeat, thresh:bestThresh,
+    left:buildRegTree(lX,lY,depth+1,maxDepth),
+    right:buildRegTree(rX,rY,depth+1,maxDepth),
+  };
+}
+function predictRegTree(node, x) {
+  if (node.leaf) return node.val;
+  return x[node.feat]<=node.thresh ? predictRegTree(node.left,x) : predictRegTree(node.right,x);
+}
+
+function treeFeatureImportance(node, nFeat) {
+  const imp = Array(nFeat).fill(0);
+  function walk(nd) {
+    if (!nd || nd.leaf) return;
+    if (nd.feat>=0) imp[nd.feat] += (nd.gain||0);
+    walk(nd.left); walk(nd.right);
+  }
+  walk(node);
+  const s = imp.reduce((a,b)=>a+b,0)||1;
+  return imp.map(v=>v/s);
+}
+
+/* ═══════════════════════════════════════════
+   RANDOM FOREST
+═══════════════════════════════════════════ */
+function trainRFModel(X, y, nTrees, maxDepth, maxFeatures) {
+  const n=X.length, d=X[0].length;
+  const mf = maxFeatures || Math.max(1,Math.round(Math.sqrt(d)));
+  const trees=[], oobPreds=Array.from({length:n},()=>[]);
+  const allFI=Array(d).fill(0);
+  for (let t=0; t<nTrees; t++) {
+    const idx=Array.from({length:n},()=>Math.floor(Math.random()*n));
+    const inBag=new Set(idx);
+    const bX=idx.map(i=>X[i]), bY=idx.map(i=>y[i]);
+    const tree=buildTree(bX,bY,0,maxDepth,mf);
+    trees.push(tree);
+    // OOB
+    for (let i=0;i<n;i++) if (!inBag.has(i)) {
+      const p=predictTree(tree,X[i]);
+      oobPreds[i].push(p.prob>=0.5?1:0);
+    }
+    // feature importance
+    const fi=treeFeatureImportance(tree,d);
+    fi.forEach((v,i)=>allFI[i]+=v/nTrees);
+  }
+  let oobCorrect=0, oobTotal=0;
+  oobPreds.forEach((preds,i)=>{
+    if (!preds.length) return;
+    const pred=preds.reduce((s,v)=>s+v,0)/preds.length>=0.5?1:0;
+    if (pred===y[i]) oobCorrect++;
+    oobTotal++;
+  });
+  return { trees, oobAcc:oobTotal>0?oobCorrect/oobTotal:null, featureImportance:allFI };
+}
+function predictRF(model, x) {
+  const probs=model.trees.map(t=>predictTree(t,x).prob);
+  const avgProb=probs.reduce((s,v)=>s+v,0)/probs.length;
+  return { label:avgProb>=0.5?'1':'0', prob:avgProb };
+}
+
+/* ═══════════════════════════════════════════
+   GRADIENT BOOSTING — uses regression trees on residuals
+═══════════════════════════════════════════ */
+function trainGBMModel(X, y, nTrees, lr, maxDepth) {
+  const n=X.length;
+  // init F to log-odds of class prior
+  const prior=y.reduce((s,v)=>s+v,0)/n;
+  const F0=Math.log((prior+1e-7)/(1-prior+1e-7));
+  let F=Array(n).fill(F0);
+  const trees=[], losses=[];
+  for (let t=0; t<nTrees; t++) {
+    // negative gradient of log-loss = y - p
+    const residuals=F.map((f,i)=>y[i]-sigmoid(f));
+    // fit regression tree to residuals
+    const tree=buildRegTree(X,residuals,0,maxDepth);
+    trees.push(tree);
+    // update log-odds
+    F=F.map((f,i)=>f+lr*predictRegTree(tree,X[i]));
+    // compute loss
+    const loss=y.reduce((s,yi,i)=>{
+      const p=Math.max(1e-7,Math.min(1-1e-7,sigmoid(F[i])));
+      return s-(yi*Math.log(p)+(1-yi)*Math.log(1-p));
+    },0)/n;
+    losses.push(loss);
+  }
+  return { trees, lr, F0, losses };
+}
+function predictGBM(model, x) {
+  let f = model.F0;
+  model.trees.forEach(t=>{ f+=model.lr*predictRegTree(t,x); });
+  const prob=sigmoid(f);
+  return { label:prob>=0.5?'1':'0', prob };
+}
+
+/* ═══════════════════════════════════════════
+   DATASETS
+═══════════════════════════════════════════ */
+function genDS(name,n=200){
+  const rows=[];
+  if(name==='moons'){
+    for(let i=0;i<n;i++){
+      const t=Math.PI*(i/(n/2));
+      if(i<n/2)rows.push({X1:+(Math.cos(t)+rand(-.3,.3)).toFixed(3),X2:+(Math.sin(t)+rand(-.3,.3)).toFixed(3),Class:'1'});
+      else rows.push({X1:+(1-Math.cos(t-Math.PI)+rand(-.3,.3)).toFixed(3),X2:+(0.5-Math.sin(t-Math.PI)+rand(-.3,.3)).toFixed(3),Class:'0'});
+    }
+  }else if(name==='circles'){
+    for(let i=0;i<n;i++){
+      const t=2*Math.PI*Math.random();
+      if(i<n/2){const r=0.5+rand(-.12,.12);rows.push({X1:+(r*Math.cos(t)).toFixed(3),X2:+(r*Math.sin(t)).toFixed(3),Class:'1'});}
+      else{const r=1.5+rand(-.15,.15);rows.push({X1:+(r*Math.cos(t)).toFixed(3),X2:+(r*Math.sin(t)).toFixed(3),Class:'0'});}
+    }
+  }else if(name==='blobs'){
+    [[2,2,'1'],[-2,-2,'0'],[2,-2,'1'],[-2,2,'0']].forEach(([cx,cy,c])=>{
+      for(let i=0;i<n/4;i++)rows.push({X1:+(cx+rand(-1.5,1.5)).toFixed(3),X2:+(cy+rand(-1.5,1.5)).toFixed(3),Class:c});
+    });
+  }else if(name==='xor'){
+    for(let i=0;i<n;i++){
+      const x1=rand(-2,2),x2=rand(-2,2);
+      rows.push({X1:+x1.toFixed(3),X2:+x2.toFixed(3),Class:x1*x2>0?'1':'0'});
+    }
+  }else if(name==='spiral'){
+    for(let i=0;i<n;i++){
+      const t=4*Math.PI*i/n,r=t/(4*Math.PI),noise=rand(-.08,.08);
+      rows.push({X1:+((r+noise)*Math.cos(t+(i<n/2?0:Math.PI))).toFixed(3),X2:+((r+noise)*Math.sin(t+(i<n/2?0:Math.PI))).toFixed(3),Class:i<n/2?'1':'0'});
+    }
+  }else if(name==='iris'){
+    const d=[[5.1,3.5,1.4,0.2,'1'],[4.9,3.0,1.4,0.2,'1'],[4.7,3.2,1.3,0.2,'1'],[5.4,3.9,1.7,0.4,'1'],[5.0,3.6,1.4,0.3,'1'],[4.6,3.4,1.4,0.3,'1'],[5.0,3.4,1.5,0.2,'1'],[4.4,2.9,1.4,0.2,'1'],[4.9,3.1,1.5,0.1,'1'],[5.4,3.7,1.5,0.2,'1'],[4.8,3.4,1.6,0.2,'1'],[4.8,3.0,1.4,0.1,'1'],[5.8,4.0,1.2,0.2,'1'],[5.7,4.4,1.5,0.4,'1'],[5.4,3.9,1.3,0.4,'1'],[5.1,3.5,1.4,0.3,'1'],[5.7,3.8,1.7,0.3,'1'],[5.1,3.8,1.5,0.3,'1'],[5.4,3.4,1.7,0.2,'1'],[5.1,3.7,1.5,0.4,'1'],[4.6,3.6,1.0,0.2,'1'],[5.1,3.3,1.7,0.5,'1'],[4.8,3.4,1.9,0.2,'1'],[5.0,3.0,1.6,0.2,'1'],[5.0,3.4,1.6,0.4,'1'],[5.2,3.5,1.5,0.2,'1'],[5.2,3.4,1.4,0.2,'1'],[4.7,3.2,1.6,0.2,'1'],[4.8,3.1,1.6,0.2,'1'],[5.4,3.4,1.5,0.4,'1'],[7.0,3.2,4.7,1.4,'0'],[6.4,3.2,4.5,1.5,'0'],[6.9,3.1,4.9,1.5,'0'],[5.5,2.3,4.0,1.3,'0'],[6.5,2.8,4.6,1.5,'0'],[5.7,2.8,4.5,1.3,'0'],[6.3,3.3,4.7,1.6,'0'],[4.9,2.4,3.3,1.0,'0'],[6.6,2.9,4.6,1.3,'0'],[5.2,2.7,3.9,1.4,'0'],[5.0,2.0,3.5,1.0,'0'],[5.9,3.0,4.2,1.5,'0'],[6.0,2.2,4.0,1.0,'0'],[6.1,2.9,4.7,1.4,'0'],[5.6,2.9,3.6,1.3,'0'],[6.7,3.1,4.4,1.4,'0'],[5.6,3.0,4.5,1.5,'0'],[5.8,2.7,4.1,1.0,'0'],[6.2,2.2,4.5,1.5,'0'],[5.6,2.5,3.9,1.1,'0'],[6.3,3.3,6.0,2.5,'0'],[5.8,2.7,5.1,1.9,'0'],[7.1,3.0,5.9,2.1,'0'],[6.3,2.9,5.6,1.8,'0'],[6.5,3.0,5.8,2.2,'0'],[7.6,3.0,6.6,2.1,'0'],[4.9,2.5,4.5,1.7,'0'],[7.3,2.9,6.3,1.8,'0'],[6.7,2.5,5.8,1.8,'0'],[7.2,3.6,6.1,2.5,'0']];
+    return d.map(r=>({SepalLen:r[0],SepalWid:r[1],PetalLen:r[2],PetalWid:r[3],Species:r[4]}));
+  }
+  return rows;
+}
+
+/* ═══════════════════════════════════════════
+   NORMALISE
+═══════════════════════════════════════════ */
+let normMeans=[],normStds=[];
+function fitNorm(X){
+  normMeans=X[0].map((_,j)=>X.reduce((s,x)=>s+x[j],0)/X.length);
+  normStds=normMeans.map((m,j)=>Math.sqrt(X.reduce((s,x)=>s+(x[j]-m)**2,0)/X.length)||1);
+}
+function norm(x){return x.map((v,j)=>(v-normMeans[j])/normStds[j]);}
+
+/* ═══════════════════════════════════════════
+   CANVAS DRAWING HELPERS
+═══════════════════════════════════════════ */
+const C0='#1e5a8a', C1='#9a2f0a';
+
+function drawGrid(ctx,W,H,PAD){
+  ctx.strokeStyle='rgba(180,83,9,0.05)';ctx.lineWidth=1;
+  [0.25,0.5,0.75].forEach(v=>{
+    ctx.beginPath();ctx.moveTo(PAD+v*(W-2*PAD),PAD);ctx.lineTo(PAD+v*(W-2*PAD),H-PAD);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(PAD,PAD+(1-v)*(H-2*PAD));ctx.lineTo(W-PAD,PAD+(1-v)*(H-2*PAD));ctx.stroke();
+  });
+}
+
+/* data: array of {x,y,cls}  cls should be '1' or '0'
+   predictFn: (vec)=>{label,prob}  — pass null to skip heatmap (scatter only)
+   f1idx,f2idx: indices into feats array for x/y axes */
+function drawBoundaryCanvas(canvas, data, predictFn, f1idx, f2idx, feats){
+  if (!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height, PAD=28;
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  if (!data.length) return;
+  const xs=data.map(d=>d.x), ys=data.map(d=>d.y);
+  const xm=Math.min(...xs)-.3, xM=Math.max(...xs)+.3;
+  const ym=Math.min(...ys)-.3, yM=Math.max(...ys)+.3;
+  const iW=W-2*PAD, iH=H-2*PAD;
+  const toC=(x,y)=>[PAD+(x-xm)/(xM-xm)*iW, PAD+(1-(y-ym)/(yM-ym))*iH];
+  drawGrid(ctx,W,H,PAD);
+
+  // heatmap (only when we have a real predictor)
+  if (predictFn) {
+    const RES=36;
+    const img=ctx.createImageData(W,H);
+    for (let gx=0; gx<RES; gx++) {
+      for (let gy=0; gy<RES; gy++) {
+        const dx=xm+(gx+.5)/RES*(xM-xm), dy=ym+(gy+.5)/RES*(yM-ym);
+        // build input vector (2D for standalone tabs; N-D for Tab 7)
+        const vec=(feats.length===2)?[dx,dy]:
+          Array.from({length:feats.length},(_,k)=>k===f1idx?dx:k===f2idx?dy:0);
+        let p;
+        try{ p=predictFn(vec); }catch(e){ p={label:'0',prob:0}; }
+        const conf=Math.min(1,Math.abs((p.prob||0)-.5)*2);
+        const px1=Math.round(PAD+gx/RES*iW), py1=Math.round(PAD+(1-(gy+1)/RES)*iH);
+        const pw=Math.ceil(iW/RES)+1, ph=Math.ceil(iH/RES)+1;
+        const alpha=Math.round(conf*65+10);
+        for (let pi=Math.max(0,px1);pi<Math.min(W,px1+pw);pi++)
+          for (let pj=Math.max(0,py1);pj<Math.min(H,py1+ph);pj++){
+            const idx=(pj*W+pi)*4;
+            if (+p.label===1){img.data[idx]=154;img.data[idx+1]=47;img.data[idx+2]=10;}
+            else{img.data[idx]=30;img.data[idx+1]=90;img.data[idx+2]=138;}
+            img.data[idx+3]=alpha;
+          }
+      }
+    }
+    ctx.putImageData(img,0,0);
+  }
+
+  // data points
+  data.forEach(d=>{
+    const [cx,cy]=toC(d.x,d.y);
+    ctx.beginPath(); ctx.arc(cx,cy,3.5,0,Math.PI*2);
+    ctx.fillStyle=d.cls==='1'?C1:C0; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.8)'; ctx.lineWidth=1; ctx.stroke();
+  });
+
+  // axis labels
+  const f1n=(feats&&feats[f1idx])||'X1', f2n=(feats&&feats[f2idx])||'X2';
+  ctx.fillStyle='rgba(180,83,9,0.45)'; ctx.font='bold 9px Spectral'; ctx.textAlign='center';
+  ctx.fillText(f1n+' →',W/2,H-3);
+  ctx.save(); ctx.translate(10,H/2); ctx.rotate(-Math.PI/2); ctx.fillText('↑ '+f2n,0,0); ctx.restore();
+}
+
+/* ═══════════════════════════════════════════
+   TAB 2: BAGGING / BOOTSTRAP VIZ
+═══════════════════════════════════════════ */
+function newBootstrap(){
+  const c=document.getElementById('bs-canvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const n=bsN;
+  const sample=Array.from({length:n},()=>Math.floor(Math.random()*n));
+  const counts=Array(n).fill(0);
+  sample.forEach(i=>counts[i]++);
+  const PAD=40,spacing=(W-2*PAD)/Math.max(n-1,1);
+  // original points
+  ctx.fillStyle='#4a2e1a';ctx.font='9px Fira Code';ctx.textAlign='center';
+  ctx.fillText('ORIGINAL POPULATION',W/2,18);
+  ctx.fillText('BOOTSTRAP SAMPLE (with replacement)',W/2,H/2+18);
+  for(let i=0;i<n;i++){
+    const x=PAD+i*spacing,y=52;
+    ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);
+    ctx.fillStyle='#2d5016';ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold 9px Fira Code';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(i+1,x,y);ctx.textBaseline='alphabetic';
+  }
+  // arrows and sample
+  for(let i=0;i<n;i++){
+    const x=PAD+i*spacing;
+    const count=counts[i];
+    const inSample=count>0;
+    // arrow from original
+    ctx.strokeStyle=inSample?'rgba(45,80,22,0.3)':'rgba(160,100,80,0.15)';ctx.lineWidth=1;
+    ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,68);ctx.lineTo(x,H/2+28);ctx.stroke();ctx.setLineDash([]);
+    // sample dots (stacked if repeated)
+    for(let k=0;k<count;k++){
+      const sx=PAD+i*spacing+(k-.5*(count-1))*12;
+      const sy=H/2+52;
+      ctx.beginPath();ctx.arc(sx,sy,11,0,Math.PI*2);
+      ctx.fillStyle='#b45309';ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 9px Fira Code';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(i+1,sx,sy);ctx.textBaseline='alphabetic';
+    }
+  }
+  // OOB dots (grey)
+  const oobIdx=Array.from({length:n},(_,i)=>i).filter(i=>counts[i]===0);
+  let ox=PAD;
+  oobIdx.forEach(i=>{
+    ctx.beginPath();ctx.arc(PAD+i*spacing,H-24,10,0,Math.PI*2);
+    ctx.fillStyle='#d4b896';ctx.fill();
+    ctx.fillStyle='#8a6040';ctx.font='bold 8px Fira Code';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(i+1,PAD+i*spacing,H-24);ctx.textBaseline='alphabetic';
+  });
+  ctx.fillStyle='#4a2e1a';ctx.font='9px Fira Code';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  if(oobIdx.length)ctx.fillText(`OOB (out-of-bag, free validation): ${oobIdx.length}/${n} = ${(oobIdx.length/n*100).toFixed(1)}%`,PAD,H-8);
+  const unique=counts.filter(c=>c>0).length;
+  document.getElementById('bs-stats').textContent=
+    `Sample: ${n} draws → ${unique} unique points (${(unique/n*100).toFixed(1)}%) · OOB: ${oobIdx.length} points · Repeated: ${sample.length-unique}`;
+}
+
+/* ═══════════════════════════════════════════
+   TAB 3: ADABOOST ANIMATION
+═══════════════════════════════════════════ */
+let abData=[];
+function initAdaBoostData(){
+  abData=[];
+  for(let i=0;i<30;i++){
+    const cls=i<15?1:-1;
+    abData.push({x:rand(0.1,0.45)+cls*0.05,y:rand(0.15,0.85),cls,w:1/30});
+  }
+}
+function drawAdaBoostCanvas(weights){
+  const c=document.getElementById('ab-canvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height,PAD=20;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  drawGrid(ctx,W,H,PAD);
+  const iW=W-2*PAD,iH=H-2*PAD;
+  const toC=(x,y)=>[PAD+x*iW,PAD+(1-y)*iH];
+  abData.forEach((p,i)=>{
+    const w=weights[i]||p.w;
+    const r=Math.max(4,Math.min(20,w*abData.length*14));
+    const[cx,cy]=toC(p.x,p.y);
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fillStyle=p.cls===1?'rgba(30,90,138,0.7)':'rgba(154,47,10,0.7)';ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.7)';ctx.lineWidth=1.5;ctx.stroke();
+  });
+  ctx.fillStyle='rgba(180,83,9,0.45)';ctx.font='bold 8px Spectral';ctx.textAlign='center';
+  ctx.fillText('X →',W/2,H-3);ctx.save();ctx.translate(10,H/2);ctx.rotate(-Math.PI/2);ctx.fillText('Y →',0,0);ctx.restore();
+}
+function runAdaBoost(){
+  abT=+document.getElementById('ab-T').value;
+  // always restart with fresh data so animation is clean
+  initAdaBoostData();
+  const n=abData.length, T=abT;
+  const roundsEl=document.getElementById('ab-rounds');
+  roundsEl.innerHTML='';
+  let weights=Array(n).fill(1/n);
+  drawAdaBoostCanvas(weights);
+  let step=0;
+  const alphas=[];
+  function doStep(){
+    if(step>=T)return;
+    // Decision stump: find best axis-aligned split
+    let bestErr=Infinity,bestFeat=-1,bestThresh=0,bestDir=1;
+    ['x','y'].forEach((feat,fi)=>{
+      const vals=[...new Set(abData.map(p=>p[feat]))].sort((a,b)=>a-b);
+      vals.forEach((v,vi)=>{
+        if(vi===vals.length-1)return;
+        const t=(v+vals[vi+1])/2;
+        for(const dir of[1,-1]){
+          const err=abData.reduce((s,p,i)=>{
+            const pred=(p[feat]<=t)?dir:-dir;
+            return s+(pred!==p.cls?weights[i]:0);
+          },0);
+          if(err<bestErr){bestErr=err;bestFeat=fi;bestThresh=t;bestDir=dir;}
+        }
+      });
+    });
+    const eps=Math.max(1e-10,Math.min(1-1e-10,bestErr));
+    const alpha=0.5*Math.log((1-eps)/eps);
+    alphas.push(alpha);
+    // update weights
+    const feat=['x','y'][bestFeat];
+    const newW=weights.map((w,i)=>{
+      const pred=(abData[i][feat]<=bestThresh)?bestDir:-bestDir;
+      return w*Math.exp(-alpha*abData[i].cls*pred);
+    });
+    const sum=newW.reduce((a,b)=>a+b,0);
+    weights=newW.map(w=>w/sum);
+    // accuracy of this stump
+    const correct=abData.filter((p,i)=>{
+      const pred=(p[feat]<=bestThresh)?bestDir:-bestDir;
+      return pred===p.cls;
+    }).length;
+    // draw
+    drawAdaBoostCanvas(weights);
+    // draw stump line
+    const c=document.getElementById('ab-canvas');
+    const ctx=c.getContext('2d');
+    const W=c.width,H=c.height,PAD=20,iW=W-2*PAD,iH=H-2*PAD;
+    ctx.setLineDash([6,4]);ctx.strokeStyle='rgba(180,83,9,0.7)';ctx.lineWidth=2;
+    if(feat==='x'){const cx=PAD+bestThresh*iW;ctx.beginPath();ctx.moveTo(cx,PAD);ctx.lineTo(cx,H-PAD);ctx.stroke();}
+    else{const cy=PAD+(1-bestThresh)*iH;ctx.beginPath();ctx.moveTo(PAD,cy);ctx.lineTo(W-PAD,cy);ctx.stroke();}
+    ctx.setLineDash([]);
+    // round info
+    const div=document.createElement('div');div.className='boost-round';
+    div.innerHTML=`<span class="round-badge">${step+1}</span>
+      <span>Split on <strong>${feat.toUpperCase()}</strong> ≤ ${bestThresh.toFixed(3)}</span>
+      <span class="round-acc">acc=${(correct/n*100).toFixed(1)}%</span>
+      <span class="round-alpha">α=${alpha.toFixed(3)}</span>
+      <span style="font-size:0.72rem;color:var(--muted);">ε=${eps.toFixed(3)}</span>`;
+    roundsEl.appendChild(div);roundsEl.scrollTop=roundsEl.scrollHeight;
+    step++;
+    setTimeout(doStep,600);
+  }
+  doStep();
+}
+
+/* ═══════════════════════════════════════════
+   TAB 4: RANDOM FOREST LIVE
+═══════════════════════════════════════════ */
+function setRFDS(name){
+  rfDS=name; rfSrc=[];  // clear cache so next train regenerates
+  ['moons','circles','blobs','xor'].forEach(s=>document.getElementById('rf-'+s)?.classList.toggle('active',s===name));
+}
+function trainRF(){
+  rfN=+document.getElementById('rf-n').value;
+  rfD=+document.getElementById('rf-d').value;
+  document.getElementById('rf-oob').textContent='…';
+  document.getElementById('rf-acc').textContent='…';
+  // always use standalone dataset for this tab
+  if (!rfSrc.length) {
+    const rows=genDS(rfDS,200);
+    rfSrc=rows.map(r=>({x:r.X1,y:r.X2,cls:r.Class}));
+  }
+  const src=rfSrc;
+  const X=src.map(d=>[d.x,d.y]);
+  const y=src.map(d=>d.cls==='1'?1:0);
+  const model=trainRFModel(X,y,rfN,rfD,null);
+  E.rfModel=model;  // share to Evaluate tab when using Tab 4's data
+  const oob=model.oobAcc;
+  document.getElementById('rf-oob').textContent=oob!==null?(oob*100).toFixed(1)+'%':'N/A';
+  const correct=X.filter((x,i)=>(predictRF(model,x).prob>=0.5?1:0)===y[i]).length;
+  document.getElementById('rf-acc').textContent=(correct/X.length*100).toFixed(1)+'%';
+  const featNames=['X1','X2'];
+  document.getElementById('rf-fi').innerHTML=model.featureImportance.map((v,i)=>`
+    <div class="fi-row">
+      <div class="fi-label">${featNames[i]||'F'+(i+1)}</div>
+      <div class="fi-bar-wrap"><div class="fi-bar" style="width:${(v*100).toFixed(1)}%"></div></div>
+      <div class="fi-val">${(v*100).toFixed(1)}%</div>
+    </div>`).join('');
+  document.getElementById('rf-info').innerHTML=
+    `Trees: ${rfN}<br>max_depth: ${rfD}<br>max_features: √2=1<br>Train N: ${X.length}`;
+  drawBoundaryCanvas(document.getElementById('rf-bnd-canvas'),src,x=>predictRF(model,x),0,1,['X1','X2']);
+}
+
+/* ═══════════════════════════════════════════
+   TAB 5: GBM LIVE
+═══════════════════════════════════════════ */
+function setGBMDS(name){
+  gbmDS=name; gbmSrc=[];
+  ['moons','circles','xor'].forEach(s=>document.getElementById('gbm-'+s)?.classList.toggle('active',s===name));
+}
+function trainGBM(){
+  document.getElementById('gbm-acc').textContent='…';
+  if (!gbmSrc.length) {
+    const rows=genDS(gbmDS,200);
+    gbmSrc=rows.map(r=>({x:r.X1,y:r.X2,cls:r.Class}));
+  }
+  const src=gbmSrc;
+  const X=src.map(d=>[d.x,d.y]);
+  const y=src.map(d=>d.cls==='1'?1:0);
+  gbmLR=Math.pow(10,+document.getElementById('gbm-lr').value);
+  gbmN=+document.getElementById('gbm-n').value;
+  gbmD=+document.getElementById('gbm-d').value;
+  const model=trainGBMModel(X,y,gbmN,gbmLR,gbmD);
+  E.gbmModel=model;
+  const correct=X.filter((x,i)=>+predictGBM(model,x).label===y[i]).length;
+  document.getElementById('gbm-acc').textContent=(correct/X.length*100).toFixed(1)+'%';
+  document.getElementById('gbm-loss-val').textContent=model.losses[model.losses.length-1].toFixed(4);
+  drawBoundaryCanvas(document.getElementById('gbm-bnd-canvas'),src,x=>predictGBM(model,x),0,1,['X1','X2']);
+  const lc=document.getElementById('gbm-loss-canvas');
+  if (lc) drawLossCurve(lc,model.losses);
+}
+function drawLossCurve(canvas,losses){
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height,pad={t:12,r:12,b:24,l:46};
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+  const maxL=Math.max(...losses.slice(0,3),0.1),minL=Math.max(0,Math.min(...losses)*0.95);
+  ctx.strokeStyle='rgba(180,83,9,0.06)';ctx.lineWidth=1;
+  [0.25,.5,.75,1].forEach(v=>{
+    const gy=pad.t+v*iH;ctx.beginPath();ctx.moveTo(pad.l,gy);ctx.lineTo(W-pad.r,gy);ctx.stroke();
+    ctx.fillStyle='#b08060';ctx.font='8px Fira Code';ctx.textAlign='right';
+    ctx.fillText((maxL-(v*(maxL-minL))).toFixed(3),pad.l-2,gy+3);
+  });
+  ctx.beginPath();
+  losses.forEach((l,i)=>{
+    const x=pad.l+(i/(losses.length-1||1))*iW;
+    const y=pad.t+iH-(l-minL)/(maxL-minL||1)*iH;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle='#b45309';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='rgba(180,83,9,0.45)';ctx.font='bold 9px Spectral';ctx.textAlign='center';
+  ctx.fillText('Boosting Round →',W/2,H-2);
+  ctx.save();ctx.translate(12,pad.t+iH/2);ctx.rotate(-Math.PI/2);ctx.fillText('Log-Loss',0,0);ctx.restore();
+}
+
+/* ═══════════════════════════════════════════
+   TAB 6: COMPARE
+═══════════════════════════════════════════ */
+function setCmpDS(name){
+  cmpDS=name;
+  ['moons','circles','blobs','xor','spiral'].forEach(s=>document.getElementById('cmp-'+s)?.classList.toggle('active',s===name));
+}
+function runComparison(){
+  document.getElementById('compare-status').textContent='Training all models…';
+  const rows=genDS(cmpDS,200);
+  const src=rows.map(r=>({x:r.X1,y:r.X2,cls:r.Class}));
+  const X=src.map(d=>[d.x,d.y]);
+  const y=src.map(d=>d.cls==='1'?1:0);
+  // models
+  const models=[
+    {name:'Single Tree (d=5)',color:'#8a6040',
+     train:()=>buildTree(X,y,0,5,null),
+     predict:(m,x)=>predictTree(m,x)},
+    {name:'Bagging (n=20, d=5)',color:'#2d5016',
+     train:()=>trainRFModel(X,y,20,5,X[0].length),
+     predict:(m,x)=>predictRF(m,x)},
+    {name:'Random Forest (n=30)',color:'#3d6b1f',
+     train:()=>trainRFModel(X,y,30,5,null),
+     predict:(m,x)=>predictRF(m,x)},
+    {name:'AdaBoost (T=20, d=2)',color:'#b45309',
+     train:()=>trainRFModel(X,y,20,2,null),
+     predict:(m,x)=>predictRF(m,x)},
+    {name:'GBM (n=50, η=0.1)',color:'#92600a',
+     train:()=>trainGBMModel(X,y,50,0.1,3),
+     predict:(m,x)=>predictGBM(m,x)},
+  ];
+  const results=models.map(m=>{
+    const trained=m.train();
+    const correct=X.filter((x,i)=>+m.predict(trained,x).label===y[i]).length;
+    return{...m,model:trained,acc:correct/X.length};
+  });
+  // bars
+  const maxAcc=Math.max(...results.map(r=>r.acc));
+  document.getElementById('compare-bars').innerHTML=
+    results.map(r=>`
+      <div class="compare-row">
+        <div class="compare-label">${r.name}</div>
+        <div class="compare-bar-wrap">
+          <div class="compare-bar" style="width:${(r.acc/maxAcc*100).toFixed(1)}%;background:${r.color};">
+            ${r.acc>=0.6?(r.acc*100).toFixed(1)+'%':''}
+          </div>
+        </div>
+        <div class="compare-val">${(r.acc*100).toFixed(1)}%</div>
+      </div>`).join('');
+  // mini boundary canvases
+  const wrap=document.getElementById('compare-canvases');
+  wrap.innerHTML=results.map((r,ri)=>`
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:5px;padding:0.6rem;">
+      <div style="font-family:'Spectral',serif;font-style:italic;font-size:0.8rem;color:var(--ink2);margin-bottom:0.4rem;text-align:center;">${r.name}</div>
+      <canvas id="cmp-c-${ri}" width="220" height="180" style="width:100%;border:1px solid var(--border);background:#fff;display:block;"></canvas>
+      <div style="text-align:center;font-family:'Fira Code',monospace;font-size:0.72rem;color:${r.color};margin-top:0.3rem;">${(r.acc*100).toFixed(1)}%</div>
+    </div>`).join('');
+  requestAnimationFrame(()=>{
+    results.forEach((r,ri)=>{
+      const c=document.getElementById(`cmp-c-${ri}`);if(!c)return;
+      drawBoundaryCanvas(c,src,x=>r.predict(r.model,x),0,1,['X1','X2']);
+    });
+    document.getElementById('compare-status').textContent='✓ All models trained and evaluated.';
+  });
+}
+
+/* ═══════════════════════════════════════════
+   TAB 7: DATA
+═══════════════════════════════════════════ */
+function loadDemo(name){
+  _isCSV=false;
+  const rows=name==='iris'?genDS('iris'):genDS(name);
+  _rawRows=rows;_rawHdrs=Object.keys(rows[0]);
+  document.getElementById('resp-wrap').style.display='none';
+  document.getElementById('pred-wrap').style.display='none';
+  const classCol=_rawHdrs[_rawHdrs.length-1];
+  const classes=[...new Set(rows.map(r=>String(r[classCol])))].sort();
+  populatePosClass(classes);
+  processData(rows,classCol);
+}
+function loadCSV(input){
+  const f=input.files[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.trim().split(/\r?\n/);
+    const hdrs=lines[0].split(',').map(s=>s.trim().replace(/^"|"$/g,''));
+    const rows=lines.slice(1).map(line=>{
+      const vals=line.split(',').map(s=>s.trim().replace(/^"|"$/g,''));
+      const obj={};hdrs.forEach((h,i)=>{const v=vals[i];obj[h]=isNaN(v)||v===''?v:+v;});
+      return obj;
+    }).filter(r=>Object.values(r).every(v=>v!==undefined&&v!==''));
+    if(rows.length<10){document.getElementById('csv-status').textContent='Error: need ≥10 rows';return;}
+    _rawRows=rows;_rawHdrs=hdrs;_isCSV=true;
+    document.getElementById('csv-status').textContent=`✓ ${rows.length} rows · ${hdrs.length} cols`;
+    document.getElementById('resp-wrap').style.display='';
+    document.getElementById('pred-wrap').style.display='';
+    const rsel=document.getElementById('resp-sel');
+    rsel.innerHTML=hdrs.map(h=>`<option value="${h}">${h}</option>`).join('');
+    rsel.value=hdrs[hdrs.length-1];
+    onRespChange();
+  };
+  reader.readAsText(f);
+}
+function onRespChange(){
+  if(!_isCSV||!_rawRows.length)return;
+  const classCol=document.getElementById('resp-sel').value;
+  const featCols=_rawHdrs.filter(h=>h!==classCol&&typeof _rawRows[0][h]==='number');
+  const box=document.getElementById('pred-boxes');
+  box.innerHTML=featCols.map(f=>`<label style="display:flex;align-items:center;gap:0.25rem;cursor:pointer;white-space:nowrap;"><input type="checkbox" value="${f}" checked style="accent-color:var(--forest);"><span>${f}</span></label>`).join('');
+  box.querySelectorAll('input').forEach(cb=>cb.addEventListener('change',()=>applyCSVSelections(classCol)));
+  const classes=[...new Set(_rawRows.map(r=>String(r[classCol])))].sort();
+  populatePosClass(classes);
+  applyCSVSelections(classCol);
+}
+function applyCSVSelections(classCol){
+  const checked=[...document.querySelectorAll('#pred-boxes input:checked')].map(cb=>cb.value);
+  if(!checked.length)return;
+  processData(_rawRows,classCol,checked);
+}
+function onPosClassChange(){
+  if(!E.data.length)return;
+  const pos=document.getElementById('pos-class-sel').value;
+  E.posClass=pos;E.classNames=[pos,E.classes.find(c=>c!==pos)||E.classes[1]||'other'];
+  E.data=E.data.map(r=>({...r,__y:String(r[E.classCol])===pos?'1':'0'}));
+  renderDataTab();syncPosDisplay();
+}
+function populatePosClass(classes){
+  const psel=document.getElementById('pos-class-sel');
+  psel.innerHTML=classes.map(c=>`<option value="${c}">${c}</option>`).join('');
+  psel.value=classes[0];E.posClass=classes[0];
+}
+function processData(rows,classCol,featCols){
+  E.classCol=classCol;
+  E.classes=[...new Set(rows.map(r=>String(r[classCol])))].sort();
+  E.features=featCols||Object.keys(rows[0]).filter(k=>k!==classCol&&typeof rows[0][k]==='number');
+  const pos=document.getElementById('pos-class-sel')?.value||E.classes[0];
+  E.posClass=pos;E.classNames=[pos,E.classes.find(c=>c!==pos)||E.classes[1]||'other'];
+  E.data=rows.map(r=>({...r,__y:String(r[classCol])===pos?'1':'0'}));
+  const X=E.data.map(r=>E.features.map(f=>r[f]));
+  fitNorm(X);
+  E.rfModel=null;E.gbmModel=null;E.predictions=[];
+  renderDataTab();syncPosDisplay();
+}
+function syncPosDisplay(){
+  const el=document.getElementById('ev-pos-disp');if(el)el.textContent=E.posClass||'—';
+}
+function renderDataTab(){
+  document.getElementById('data-section').style.display='';
+  const{data,features,classCol,classes,posClass}=E;
+  const dist={};classes.forEach(c=>dist[c]=0);data.forEach(r=>dist[String(r[classCol])]++);
+  document.getElementById('ds-info').innerHTML=
+    `N = <strong style="color:var(--forest)">${data.length}</strong><br>`+
+    `Features: <strong style="color:var(--amber)">${features.length}</strong><br>`+
+    `Positive (+1): <strong style="color:var(--forest)">${posClass}</strong><br>`+
+    `Negative (0): <strong style="color:var(--rust)">${E.classNames[1]}</strong>`;
+  document.getElementById('data-stats').innerHTML=`
+    <div class="stat-box"><div class="sv" style="color:var(--forest)">${data.length}</div><div class="sl">Rows</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--amber)">${features.length}</div><div class="sl">Features</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--gold)">${classes.length}</div><div class="sl">Classes</div></div>
+    ${classes.map((c,i)=>`<div class="stat-box"><div class="sv" style="color:${i===0?'var(--forest)':'var(--rust)'}">${dist[c]}</div><div class="sl">${c}</div></div>`).join('')}`;
+  const allCols=[...features,classCol];
+  document.getElementById('data-table').innerHTML=`
+    <thead><tr>${allCols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+    <tbody>${data.slice(0,25).map(r=>`<tr>${allCols.map(c=>{
+      const v=r[c];const ic=c===classCol;
+      const col=ic?(String(v)===posClass?'var(--forest)':'var(--rust)'):'';
+      return `<td style="${col?'color:'+col:''}">${typeof v==='number'?v.toFixed(3):v}</td>`;
+    }).join('')}</tr>`).join('')}</tbody>`;
+  // scatter — scatter-only, no heatmap
+  const canvas=document.getElementById('data-scatter');
+  if(canvas&&features.length>=2){
+    const src=data.map(r=>({x:r[features[0]],y:r[features[1]],cls:r.__y}));
+    drawBoundaryCanvas(canvas,src,null,0,1,features);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   TAB 8: EVALUATE
+═══════════════════════════════════════════ */
+function runEval(){
+  const mName=document.getElementById('ev-model-sel').value;
+
+  // Determine data source: Tab 7 loaded data takes priority, else use standalone RF/GBM src
+  let X, y, featNames, src;
+  if (E.data.length) {
+    X=E.data.map(r=>E.features.map(f=>+r[f]));
+    y=E.data.map(r=>r.__y==='1'?1:0);
+    featNames=E.features;
+  } else {
+    // fall back to RF standalone data
+    if (!rfSrc.length) { rfSrc=genDS(rfDS,200).map(r=>({x:r.X1,y:r.X2,cls:r.Class})); }
+    src=rfSrc;
+    X=src.map(d=>[d.x,d.y]);
+    y=src.map(d=>d.cls==='1'?1:0);
+    featNames=['X1','X2'];
+    // populate E minimally so eval works
+    E.features=featNames; E.classes=['0','1']; E.posClass='1'; E.classNames=['1','0'];
+  }
+
+  if (!X.length) { alert('Load data first (Tab ⑦) or train a model in Tabs ④/⑤'); return; }
+
+  // auto-train if model not available
+  if (mName==='rf') {
+    if (!E.rfModel) { E.rfModel=trainRFModel(X,y,30,5,null); }
+  } else {
+    if (!E.gbmModel) { E.gbmModel=trainGBMModel(X,y,50,0.1,3); }
+  }
+  const model=mName==='rf'?E.rfModel:E.gbmModel;
+  const predictFn=mName==='rf'?(x=>predictRF(model,x)):(x=>predictGBM(model,x));
+
+  const probs=X.map(x=>{ try{return predictFn(x).prob;}catch(e){return 0.5;} });
+  const preds=probs.map(p=>p>=0.5?1:0);
+  E.predictions=probs.map((p,i)=>({prob:p,pred:preds[i],actual:y[i]}));
+
+  const tp=preds.filter((p,i)=>p===1&&y[i]===1).length;
+  const tn=preds.filter((p,i)=>p===0&&y[i]===0).length;
+  const fp=preds.filter((p,i)=>p===1&&y[i]===0).length;
+  const fn=preds.filter((p,i)=>p===0&&y[i]===1).length;
+  const n=y.length;
+  const acc=(tp+tn)/n;
+  const p1p=tp+fp>0?tp/(tp+fp):0, p1r=tp+fn>0?tp/(tp+fn):0;
+  const p1f=p1p+p1r>0?2*p1p*p1r/(p1p+p1r):0;
+  const p0p=tn+fn>0?tn/(tn+fn):0, p0r=tn+fp>0?tn/(tn+fp):0;
+  const p0f=p0p+p0r>0?2*p0p*p0r/(p0p+p0r):0;
+  const macP=(p1p+p0p)/2, macR=(p1r+p0r)/2, macF=(p1f+p0f)/2;
+  const cn1=E.posClass||'1', cn0=E.classNames[1]||'0';
+
+  document.getElementById('ev-pos-disp').textContent=cn1;
+  document.getElementById('eval-stats').innerHTML=`
+    <div class="stat-box"><div class="sv" style="color:var(--forest)">${(acc*100).toFixed(1)}%</div><div class="sl">Accuracy</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--amber)">${macP.toFixed(3)}</div><div class="sl">Macro Prec</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--sky)">${macR.toFixed(3)}</div><div class="sl">Macro Recall</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--gold)">${macF.toFixed(3)}</div><div class="sl">Macro F1</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--forest)">${tp}</div><div class="sl">True Pos</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--sky)">${tn}</div><div class="sl">True Neg</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--rust)">${fp}</div><div class="sl">False Pos</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--amber)">${fn}</div><div class="sl">False Neg</div></div>`;
+  document.getElementById('conf-matrix').innerHTML=`
+    <table class="conf-table">
+      <thead><tr><th class="ch">Act↓/Pred→</th><th class="ch">${cn0}</th><th class="ch">${cn1}</th></tr></thead>
+      <tbody>
+        <tr><th class="ch">${cn0}</th><td class="ctn">${tn}</td><td class="cfp">${fp}</td></tr>
+        <tr><th class="ch">${cn1}</th><td class="cfn">${fn}</td><td class="ctp">${tp}</td></tr>
+      </tbody></table>`;
+  document.getElementById('per-class-body').innerHTML=`
+    <tr><td style="color:var(--sky);font-weight:700;">${cn0}</td><td>${p0p.toFixed(3)}</td><td>${p0r.toFixed(3)}</td><td>${p0f.toFixed(3)}</td><td>${tn+fp}</td></tr>
+    <tr><td style="color:var(--rust);font-weight:700;">${cn1} ★</td><td>${p1p.toFixed(3)}</td><td>${p1r.toFixed(3)}</td><td>${p1f.toFixed(3)}</td><td>${tp+fn}</td></tr>
+    <tr style="border-top:1px solid var(--border);"><td style="color:var(--muted);font-style:italic;">macro avg</td><td>${macP.toFixed(3)}</td><td>${macR.toFixed(3)}</td><td>${macF.toFixed(3)}</td><td>${n}</td></tr>`;
+
+  // feature importance (RF only)
+  if (mName==='rf' && E.rfModel?.featureImportance) {
+    const fi=E.rfModel.featureImportance;
+    document.getElementById('eval-fi').innerHTML=fi.map((v,i)=>`
+      <div class="fi-row">
+        <div class="fi-label">${featNames[i]||'F'+(i+1)}</div>
+        <div class="fi-bar-wrap"><div class="fi-bar" style="width:${(v*100).toFixed(1)}%"></div></div>
+        <div class="fi-val">${(v*100).toFixed(1)}%</div>
+      </div>`).join('');
+    E.featureImportance=fi.map((v,i)=>({feature:featNames[i]||'F'+(i+1),importance:v}));
+  } else {
+    document.getElementById('eval-fi').innerHTML='<p style="color:var(--muted);font-style:italic;font-size:0.82rem;">Train Random Forest (Tab ④ or select RF above) to see feature importance.</p>';
+  }
+
+  requestAnimationFrame(()=>{ drawROC(probs,y); });
+  buildReport(acc,macP,macR,macF,mName);
+}
+
+function drawROC(probs,y){
+  const c=document.getElementById('roc-canvas');if(!c)return;
+  const W=270,H=250;c.width=W;c.height=H;
+  const ctx=c.getContext('2d');
+  const PAD=36,iW=W-2*PAD,iH=H-2*PAD;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(180,83,9,0.07)';ctx.lineWidth=1;
+  [0,0.25,0.5,0.75,1].forEach(v=>{
+    ctx.beginPath();ctx.moveTo(PAD+v*iW,PAD);ctx.lineTo(PAD+v*iW,H-PAD);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(PAD,PAD+(1-v)*iH);ctx.lineTo(W-PAD,PAD+(1-v)*iH);ctx.stroke();
+  });
+  ctx.beginPath();ctx.moveTo(PAD,H-PAD);ctx.lineTo(W-PAD,PAD);
+  ctx.strokeStyle='rgba(140,100,70,0.25)';ctx.lineWidth=1;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
+  const sorted=[...probs.map((p,i)=>({p,y:y[i]}))].sort((a,b)=>b.p-a.p);
+  const nPos=y.filter(v=>v===1).length,nNeg=y.length-nPos;
+  let tpC=0,fpC=0;
+  const pts=[{fpr:0,tpr:0}];
+  sorted.forEach(({y:yi})=>{if(yi===1)tpC++;else fpC++;pts.push({fpr:nNeg?fpC/nNeg:0,tpr:nPos?tpC/nPos:0});});
+  pts.push({fpr:1,tpr:1});
+  let auc=0;for(let i=1;i<pts.length;i++)auc+=(pts[i].fpr-pts[i-1].fpr)*(pts[i].tpr+pts[i-1].tpr)/2;
+  document.getElementById('roc-auc').textContent=auc.toFixed(3);
+  ctx.beginPath();pts.forEach(({fpr,tpr},i)=>{const x=PAD+fpr*iW,y2=PAD+(1-tpr)*iH;i===0?ctx.moveTo(x,y2):ctx.lineTo(x,y2);});
+  ctx.lineTo(W-PAD,H-PAD);ctx.lineTo(PAD,H-PAD);ctx.closePath();
+  ctx.fillStyle='rgba(45,80,22,0.08)';ctx.fill();
+  ctx.beginPath();pts.forEach(({fpr,tpr},i)=>{const x=PAD+fpr*iW,y2=PAD+(1-tpr)*iH;i===0?ctx.moveTo(x,y2):ctx.lineTo(x,y2);});
+  ctx.strokeStyle='#2d5016';ctx.lineWidth=2.5;ctx.stroke();
+  [0,0.5,1].forEach(v=>{
+    ctx.fillStyle='#b08060';ctx.font='7px Fira Code';ctx.textAlign='right';ctx.fillText(v.toFixed(1),PAD-2,PAD+(1-v)*iH+3);
+    ctx.textAlign='center';ctx.fillText(v.toFixed(1),PAD+v*iW,H-PAD+10);
+  });
+  ctx.fillStyle='rgba(45,80,22,0.5)';ctx.font='bold 9px Spectral';ctx.textAlign='center';
+  ctx.fillText('FPR →',W/2,H-2);
+  ctx.save();ctx.translate(10,H/2);ctx.rotate(-Math.PI/2);ctx.fillText('↑ TPR',0,0);ctx.restore();
+  ctx.fillStyle='#2d5016';ctx.font='bold 9px Fira Code';ctx.textAlign='left';
+  ctx.fillText('AUC='+auc.toFixed(3),PAD+4,PAD+12);
+}
+
+/* ═══════════════════════════════════════════
+   EXPORT
+═══════════════════════════════════════════ */
+function exportPreds(){
+  if(!E.predictions.length){alert('Run evaluation first.');return;}
+  dlCSV([['probability','predicted','actual'],...E.predictions.map(p=>[p.prob.toFixed(6),p.pred,p.actual])],'ensemble_predictions.csv');
+}
+function exportFI(){
+  if(!E.featureImportance.length){alert('Train Random Forest and evaluate first.');return;}
+  dlCSV([['feature','importance'],...E.featureImportance.map(f=>[f.feature,f.importance.toFixed(6)])],'feature_importance.csv');
+}
+function exportData(){
+  if(!E.data.length){alert('Load data first.');return;}
+  const keys=Object.keys(E.data[0]).filter(k=>k!=='__y');
+  dlCSV([keys,...E.data.map(r=>keys.map(k=>r[k]))],'ensemble_data.csv');
+}
+function dlCSV(rows,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));
+  a.download=name;a.click();
+}
+function buildReport(acc,p,r,f1,model){
+  document.getElementById('report-body').innerHTML=`
+    <div class="stat-grid">
+      <div class="stat-box"><div class="sv" style="color:var(--forest)">${E.data.length}</div><div class="sl">Samples</div></div>
+      <div class="stat-box"><div class="sv" style="color:var(--amber)">${E.features.length}</div><div class="sl">Features</div></div>
+      <div class="stat-box"><div class="sv" style="color:var(--forest)">${(acc*100).toFixed(1)}%</div><div class="sl">Accuracy</div></div>
+      <div class="stat-box"><div class="sv" style="color:var(--gold)">${f1.toFixed(3)}</div><div class="sl">Macro F1</div></div>
+    </div>
+    <div style="font-family:'Fira Code',monospace;font-size:0.78rem;line-height:2.1;color:var(--ink2);">
+      Model: <strong>${model==='rf'?'Random Forest':'Gradient Boosting'}</strong><br>
+      Dataset: <strong>${E.data.length}</strong> samples · <strong>${E.features.length}</strong> features · classes: <strong>${E.classes.join(' / ')}</strong><br>
+      Positive class: <strong>${E.posClass}</strong><br>
+      Accuracy: <strong>${(acc*100).toFixed(2)}%</strong> · Precision: <strong>${(p*100).toFixed(2)}%</strong> · Recall: <strong>${(r*100).toFixed(2)}%</strong>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   TOOLTIP
+═══════════════════════════════════════════ */
+function initTooltip(){
+  const tip=document.getElementById('en-tooltip');if(!tip)return;
+  let ht=null,cur=null;
+  tip.addEventListener('mouseenter',()=>clearTimeout(ht));
+  tip.addEventListener('mouseleave',()=>hide());
+  function hide(d=160){clearTimeout(ht);ht=setTimeout(()=>{tip.classList.remove('visible','arrow-down','arrow-up');cur=null;},d);}
+  function show(el){
+    clearTimeout(ht);if(cur===el&&tip.classList.contains('visible'))return;cur=el;
+    const inner=el.querySelector('.term-tip');if(!inner)return;
+    tip.innerHTML=inner.innerHTML;
+    const TW=252,TH=130,VW=window.innerWidth;
+    const rect=el.getBoundingClientRect();
+    const cx=Math.max(TW/2+8,Math.min(VW-TW/2-8,rect.left+rect.width/2));
+    const dir=rect.top-TH-10>0?'arrow-down':'arrow-up';
+    const top=dir==='arrow-down'?rect.top-TH-10:rect.bottom+10;
+    const left=Math.max(8,Math.min(VW-TW-8,cx-TW/2));
+    tip.style.left=left+'px';tip.style.top=top+'px';
+    tip.style.setProperty('--al',(cx-left)+'px');
+    tip.classList.remove('arrow-down','arrow-up');tip.classList.add(dir,'visible');
+  }
+  document.addEventListener('mouseenter',e=>{const t=e.target.closest('.term');if(t)show(t);},true);
+  document.addEventListener('mouseleave',e=>{if(e.target.closest('.term'))hide();},true);
+  document.addEventListener('scroll',()=>hide(0),true);
+  document.querySelectorAll('.tabbar button').forEach(b=>b.addEventListener('click',()=>hide(0)));
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+window.onload=()=>{
+  initTooltip();
+  ['bs-n','ab-T','rf-n','rf-d','gbm-n','gbm-lr','gbm-d'].forEach(id=>{
+    const el=document.getElementById(id);if(el)updateSliderPct(el);
+  });
+  initAdaBoostData();
+  newBootstrap();
+  loadDemo('moons');
+};
+</script>
+</body>
+</html>
